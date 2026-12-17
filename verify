@@ -35,7 +35,8 @@ def main():
     if a.set:
         bases = [int(x) for x in a.set]
         if 2 not in bases or not a.list: sys.exit('--set needs base 2 in the set and --list PATH')
-        n = records.first_failures(records.build(d), a.list, {'set': bases})['set']
+        try: n = records.first_failures(records.build(d), a.list, {'set': bases})['set']
+        except RuntimeError as e: sys.exit(str(e))
         print(f"first failure: {n} = {' x '.join(map(str, numtheory.factor(n)))}" if n else 'first failure: none below 2^64')
         return 0
     ok = True
@@ -46,12 +47,13 @@ def main():
     ok &= three_bases(swexe)
     if a.list:
         pexe = records.build(d)
+        ok &= records.check_large(pexe)
         ok &= records.feitsma(pexe, a.list)
         if a.known: ok &= records.check_sets(pexe, a.list)
     else:
         print('SKIP 4, 5 and 6 base records: give --list PATH to check them against the Feitsma-Galway list')
     if a.known: ok &= sw.check()
-    print('ALL PASS' if ok else 'FAILED')
+    print('FAILED' if not ok else 'ALL PASS' if a.list else 'PARTIAL PASS: the 4, 5 and 6 base records were not checked')
     return 0 if ok else 1
 
 

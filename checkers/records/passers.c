@@ -12,7 +12,8 @@
 #include <string.h>
 typedef unsigned __int128 u128;
 static inline uint64_t minv(uint64_t n){uint64_t x=n;for(int i=0;i<6;i++)x*=2-n*x;return x;}
-static inline uint64_t redc(u128 t,uint64_t n,uint64_t ni){uint64_t m=(uint64_t)t*(-ni);u128 r=(t+(u128)m*n)>>64;return r>=n?r-n:r;}
+/* t < n * 2^64 -> t / 2^64 mod n. Subtraction form: t + m*n would overflow 128 bits for n > 2^63. */
+static inline uint64_t redc(u128 t,uint64_t n,uint64_t ni){uint64_t q=(uint64_t)t*ni;uint64_t th=(uint64_t)(t>>64),qh=(uint64_t)(((u128)q*n)>>64);return th>=qh?th-qh:th-qh+n;}
 static int sprp(uint64_t n,uint64_t a,uint64_t ni,uint64_t r1,uint64_t r2){
   a%=n; if(a==0) return 1;
   uint64_t d=n-1; int s=__builtin_ctzll(d); d>>=s;

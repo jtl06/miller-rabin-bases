@@ -71,6 +71,7 @@ KNOWN_SETS = {'2': ([2], 2047), '2,3': ([2, 3], 1373653), '2,3,5': ([2, 3, 5], 2
 def first_failures(exe, FEITSMA, sets):
     """{label: bases (base 2 among them)} -> {label: the first composite below 2^64 passing every base, or None}: one pass over the
     Feitsma-Galway list (every composite passing base 2 is in it), each answer re-checked here in Python (strong tests, not prime)"""
+    if sha256(FEITSMA) != FEITSMA_SHA256: raise RuntimeError(f'{FEITSMA}: sha256 differs from the pinned list')
     labels = list(sets); args = [f"{i}:{2 ** 64 - 1}:{','.join(map(str, sets[l]))}" for i, l in enumerate(labels)]
     out = subprocess.run([str(exe), 'first', str(FEITSMA), 'txt', *args], capture_output=True, text=True, check=True).stdout
     got = {}
@@ -100,4 +101,18 @@ def count3(exe):
     good = bok and not comp and passers == r['pi_below'] - 1
     print(f"{'PASS' if good else 'FAIL'} 3-base record: {passers:,} odd passers below the bound, pi(bound - 1) - 1 = {r['pi_below'] - 1:,}; "
           f"composite passers {len(comp)}; {bmsg}")
+    return good
+
+
+LARGE = 18000001305000023653   # = 3000000109 x 6000000217, a base-2 strong pseudoprime above 2^63
+
+
+def check_large(exe):
+    """the scan's arithmetic above 2^63 (where a Montgomery reduction that adds would overflow): a one-line list holding LARGE"""
+    with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False) as f:
+        f.write(f'{LARGE}\n')
+    out = subprocess.run([str(exe), 'first', f.name, 'txt', f'0:{2 ** 64 - 1}:2'], capture_output=True, text=True, check=True).stdout
+    os.unlink(f.name)
+    got = int(out.split()[5]); good = got == LARGE and sprp(LARGE, 2) and not is_prime(LARGE)
+    print(f"{'PASS' if good else 'FAIL'} scan arithmetic above 2^63: {LARGE} passes base 2 (scan says {got or 'no'})")
     return good

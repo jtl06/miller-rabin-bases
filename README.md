@@ -26,7 +26,7 @@ PASS 3 bases: bound 600974188237 = 387613 x 1550449, prime factors, passes every
 ...
 PASS 3-base record: exhaustive search to the bound finds [600974188237], divisor hits [], unresolved=0; ...
 SKIP 4, 5 and 6 base records: give --list PATH to check them against the Feitsma-Galway list
-ALL PASS
+PARTIAL PASS: the 4, 5 and 6 base records were not checked
 ```
 
 The sets with base 2 need the list of base-2 strong pseudoprimes below 2^64 (Feitsma and Galway), as a text file with one
