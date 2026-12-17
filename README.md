@@ -32,7 +32,7 @@ ALL PASS
 The sets with base 2 need the list of base-2 strong pseudoprimes below 2^64 (Feitsma and Galway), as a text file with one
 number per line in ascending order: 31,894,014 lines, 664 MB, sha256
 `3bf87f9a7fb5f64d0635534bdaee2b1e494f76d85596dcca678dc13e91cd6302`. It is too large to keep here; miller-rabin.appspot.com
-links to copies of the list. `verify` refuses a file whose sha256 differs.
+offers it as `2-SPRP-2-to-64.zip` (204 MB). `verify` refuses a file whose sha256 differs.
 
 ```console
 $ ./verify --list 2-SPRP-2-to-64.txt
